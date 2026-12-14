@@ -37,3 +37,15 @@ and `python3 -B watcher.py report --issue example/project#1` with the original
 private profile. Preserve the latest complete records and [check upgrade
 compatibility](https://github.com/Vezryn-LLC/graph-community/blob/main/QUICKSTART.md#preserve-work-across-upgrades)
 before switching readers.
+
+## Why a claimed issue can be missing from a report
+
+In v0.2.0 the watcher records the issues it knows about when it starts a coordinator. The coordinator can discover more work while it runs. For example, a maintainer marks an issue ready during a run, the coordinator claims it and a worker delivers the result. The row for that run can be absent from `report --issue` even when the unfiltered report shows a worker start and stop. An earlier check of the same issue can still appear.
+
+Run `python3 -B watcher.py report --json` with the same profile to compare the time window. [Worker counts cover the whole run](https://github.com/Vezryn-LLC/graph-community/blob/v0.2.0/QUICKSTART.md#inspect-local-activity). To establish what happened, match the original claim to the native worker, checkout, branch, commit and actual GitHub result. A worker name or similar timestamp alone cannot establish that link. A missing report row never authorizes a retry.
+
+## When a deferred issue returns for recovery
+
+A new ready event on a previously held issue can ask Graph to check prior work. It does not grant a new claim. If there was a previous assignment, reconcile its owner, work in progress and publication before resuming it. Keep uncertain source intact.
+
+For an operator pause on **unassigned** work, verify the original coordinator exited and there was no claim, launch, allocated source, competing PR or unmet dependency. Allow the running watcher to observe the withdrawal from readiness during the pause. Check `status --issue` and the live queue before restoring eligibility. A quick label change can leave the earlier hold in place. If any evidence is missing, keep the issue with the operator for reconciliation.
